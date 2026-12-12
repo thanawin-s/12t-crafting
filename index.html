@@ -294,8 +294,16 @@
     padding: 10px 14px;
   }
   .help summary { font-weight: 600; cursor: pointer; }
-  .help ul { margin: 8px 0 2px; padding-left: 20px; }
-  .help li { margin: 3px 0; }
+  .demo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; }
+  .demo a, .demo button { pointer-events: none; }
+  .demo-item { position: relative; flex: none; }
+  .demo-item table.recipes { min-width: 0; }
+  .demo-item .pointer { position: absolute; left: 50%; top: 40px; margin-left: 8px; width: 26px; height: 26px; }
+  .demo-arrow { flex: none; display: flex; flex-direction: column; align-items: center; font-size: 28px; line-height: 1; color: var(--accent); }
+  .demo-arrow small { font-size: 12px; }
+  .demo-tree { flex: 1 1 520px; min-width: 0; }
+  .demo-tree .tree { margin: 0; }
+  .demo-tree .label { max-width: 110px; font-size: 12px; }
   footer {
     max-width: 1100px;
     margin: 0 auto;
@@ -323,14 +331,11 @@
 <div class="help">
   <details id="help">
     <summary>How to use</summary>
-    <ul>
-      <li>Choose Equipment or Materials, then a character tab. The buttons under the tabs (I, A II … IX) jump to that tier.</li>
-      <li>Click an item's name or picture to open its page. It shows the recipe, every material you need in total (crafted materials are broken down into what they're made from), and a crafting tree.</li>
-      <li>Click any material to see where it's made and which recipes use it. A dotted underline means you can craft that material yourself.</li>
-      <li>The search box looks through every item, material and recipe book.</li>
-      <li>Totals assume each craft makes one item.</li>
-      <li>The address bar keeps your place, so you can bookmark or share any page.</li>
-    </ul>
+    <div class="demo" aria-hidden="true">
+      <div class="demo-item" id="demoItem"></div>
+      <div class="demo-arrow">→<small>click</small></div>
+      <div class="demo-tree" id="demoTree"></div>
+    </div>
   </details>
 </div>
 <main id="out"></main>
@@ -596,6 +601,14 @@
   });
   window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
   window.addEventListener("popstate", render);
+
+  const pointer = `<svg class="pointer" viewBox="0 0 24 24"><path d="M5 2l14 11-6.5 1 3.5 7-3 1.5-3.5-7L5 20z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+  const demo = craftedBy.get("fenrir helmet v");
+  if (demo) {
+    document.getElementById("demoItem").innerHTML =
+      `<table class="recipes"><tr><td class="item">${img(demo.icon, demo.item)}${esc(demo.item)}</td></tr></table>${pointer}`;
+    document.getElementById("demoTree").innerHTML = `<div class="tree"><ul>${renderNode(expand(demo.item, 1), true)}</ul></div>`;
+  }
 
   const help = document.getElementById("help");
   try {
